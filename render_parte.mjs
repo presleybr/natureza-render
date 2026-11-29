@@ -21,6 +21,8 @@ const port = server.address().port;
 const GL = process.env.GL === 'swiftshader' ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : ['--enable-gpu'];
 const browser = await chromium.launch({ args: [...GL, '--ignore-gpu-blocklist'] });
 const page = await browser.newPage({ viewport: { width: 720, height: 1280 } });
+// SwiftShader: o 1º quadro de um plano pesado (montagem + compilação de shaders) pode passar de 30 s
+page.setDefaultTimeout(300000);
 page.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') console.log('[page]', m.text()); });
 page.on('pageerror', e => console.log('[pageerror]', e.message));
 await page.goto(`http://localhost:${port}/index.html?render=1`);
