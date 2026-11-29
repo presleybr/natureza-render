@@ -1,0 +1,10 @@
+{
+  "name": "natureza-render",
+  "private": true,
+  "description": "Render de videos three.js em partes no GitHub Actions (mesmas versoes do kit claude-animation-skills).",
+  "dependencies": {
+    "@fontsource/montserrat": "5.1.0",
+    "playwright": "1.49.1",
+    "three": "0.169.0"
+  }
+}

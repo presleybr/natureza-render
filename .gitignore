@@ -1,0 +1,5 @@
+node_modules/
+projetos/*/node_modules
+saida/
+*.mp4
+frames/

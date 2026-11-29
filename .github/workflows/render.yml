@@ -1,0 +1,107 @@
+name: render
+
+on:
+  workflow_dispatch:
+    inputs:
+      projeto:
+        description: "Pasta do projeto dentro de projetos/"
+        default: "teste_rainha"
+      fps:
+        description: "Quadros por segundo"
+        default: "30"
+      partes:
+        description: "Em quantas partes dividir os quadros"
+        default: "10"
+      duracao:
+        description: "Duracao em segundos (vazio = le DURATION do src)"
+        default: ""
+
+jobs:
+  planejar:
+    runs-on: ubuntu-latest
+    outputs:
+      partes: ${{ steps.p.outputs.partes }}
+      total: ${{ steps.p.outputs.total }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        env:
+          PROJ: ${{ inputs.projeto }}
+          FPS: ${{ inputs.fps }}
+          N: ${{ inputs.partes }}
+          DUR_IN: ${{ inputs.duracao }}
+        run: |
+          DUR="$DUR_IN"
+          if [ -z "$DUR" ]; then DUR=$(grep -hoE 'DURATION *= *[0-9.]+' projetos/$PROJ/src/*.js | head -1 | grep -oE '[0-9.]+$'); fi
+          echo "duracao=$DUR"
+          python3 - <<PY >> "$GITHUB_OUTPUT"
+          import json, math
+          fps=float("$FPS"); dur=float("$DUR"); n=int("$N")
+          total=math.floor(dur*fps + 1e-9)
+          tam=math.ceil(total/n)
+          partes=[{"i":k,"n0":a,"n1":min(a+tam,total)} for k,a in enumerate(range(0,total,tam))]
+          print("total=%d" % total)
+          print("partes=" + json.dumps(partes))
+          PY
+          cat "$GITHUB_OUTPUT"
+
+  render:
+    needs: planejar
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: ${{ fromJson(needs.planejar.outputs.partes) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Dependencias
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          sudo apt-get install -y --no-install-recommends ffmpeg
+          ln -sfn ../../node_modules "projetos/${{ inputs.projeto }}/node_modules"
+          nproc
+      - name: Render quadros ${{ matrix.parte.n0 }}-${{ matrix.parte.n1 }}
+        env:
+          GL: swiftshader
+        run: |
+          mkdir -p out
+          P=$(printf '%03d' ${{ matrix.parte.i }})
+          node render_parte.mjs "projetos/${{ inputs.projeto }}" "out/parte_$P.mp4" "${{ inputs.fps }}" "${{ matrix.parte.n0 }}" "${{ matrix.parte.n1 }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: parte-${{ matrix.parte.i }}
+          path: out/
+          retention-days: 3
+
+  juntar:
+    needs: [planejar, render]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: parte-*
+          merge-multiple: true
+          path: partes/
+      - name: Concat + audio + 1080x1920
+        run: |
+          ls -la partes
+          for f in $(ls partes/parte_*.mp4 | sort); do echo "file '$PWD/$f'"; done > lista.txt
+          cat lista.txt
+          ffmpeg -y -v error -f concat -safe 0 -i lista.txt -c copy silent.mp4
+          ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -of csv=p=0 silent.mp4
+          A="projetos/${{ inputs.projeto }}/audio/trilha.wav"
+          ffmpeg -y -v error -i silent.mp4 -i "$A" -map 0:v -map 1:a -vf scale=1080:1920:flags=lanczos -c:v libx264 -crf 17 -pix_fmt yuv420p -c:a aac -b:a 192k -shortest final.mp4
+          mkdir -p saida && mv final.mp4 saida/ && cp partes/*.json saida/
+          ffprobe -v error -show_entries stream=codec_name,width,height,nb_frames,duration -of compact saida/final.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: final
+          path: saida/
+          retention-days: 7
