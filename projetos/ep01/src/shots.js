@@ -565,7 +565,7 @@ function sMordida({ makeStage }) {
 function sSoQue() {
   const scene = new THREE.Scene(); scene.background = new THREE.Color(PAL.toca);
   const c = cam(30); c.position.set(0, 0, 5);
-  return { scene, camera: c, update: () => ({ dark: 1, noCaption: true, vig: 0, bloom: 0 }) };
+  return { scene, camera: c, update: () => (c.position.set(0, 0, 5), c.quaternion.identity(), { dark: 1, noCaption: true, vig: 0, bloom: 0 }) };
 }
 
 // P16 + P17 (60,25–79,4): raio-x — fungo âmbar no corpo inteiro, cérebro limpo; a rede abraça os
@@ -802,6 +802,8 @@ function sNumero({ makeStage, renderer }) {
     scene, camera: c,
     update(t) {
       const T = t;
+      // a câmera é fixa: recolocada a cada quadro (o whip do motor gira a câmera no lugar)
+      c.position.set(0, 0, 8); c.quaternion.identity(); c.lookAt(0, 0, 0);
       D.forEach(([x, y, z, ph, sp], i) => { P[i * 3] = x + Math.sin(T * 0.3 + ph) * 0.2; P[i * 3 + 1] = ((y + T * sp + 7) % 14) - 7; P[i * 3 + 2] = z; });
       geo.attributes.position.needsUpdate = true;
       // gota no canto: entra com pop e pulsa
