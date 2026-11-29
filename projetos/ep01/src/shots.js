@@ -27,6 +27,10 @@ function golden(scene, k = 1) {
   u.horizon.value.setHex(0xe9b877); u.mid.value.setHex(0x9aa36a); u.top.value.setHex(0x55704c);
   if (scene.fog) scene.fog.color.setHex(0xb39a6a);
 }
+function amberRim(scene, k = 2.6, hemiK = 1.35) {
+  const rim = scene.userData.rim, hemi = scene.userData.hemi;
+  rim.color.setHex(0xffa23a); rim.intensity *= k; hemi.intensity *= hemiK;
+}
 const wpt = (w, x, y, z) => w.root.localToWorld(V(x, y, z));
 const headC = w => w.head.localToWorld(HEAD_C.clone());
 const mandC = w => w.head.localToWorld(V(0.25, -0.05, 0));
@@ -156,6 +160,7 @@ function sTrilha({ makeStage }) {
   const T = trailAnts(scene, hAt, trail, { n: 10, both: true });
   const c = cam(30);
   setSun(scene, [-1.5, 2.2, -3], V(2, 0, 0), 8);
+  amberRim(scene);
   return {
     scene, camera: c,
     update(t) {
@@ -167,7 +172,7 @@ function sTrilha({ makeStage }) {
       // a irmã mais perto do centro do quadro
       let best = null, bd = 1e9;
       for (const w of T.ants) { const p = wpt(w, 0.04, 0.33, 0); const d = Math.abs(p.x - (tg.x + 0.3)) + Math.abs(p.z - tg.z) * 0.5; if (d < bd) { bd = d; best = p; } }
-      return { dof: { focus: c.position.distanceTo(tg), aperture: 0.04, maxblur: 0.016 }, bloom: 0.3, vig: 0.5, pts: { irma: best } };
+      return { dof: { focus: c.position.distanceTo(tg), aperture: 0.04, maxblur: 0.016 }, bloom: 0.45, vig: 0.45, exposure: 1.18, pts: { irma: best } };
     },
   };
 }
@@ -175,7 +180,7 @@ function sTrilha({ makeStage }) {
 // P05 + P06a (13,12–18,8): macro no chão — o esporo fininho esperando; depois a operária passa por cima.
 function sEsporo({ makeStage }) {
   const scene = forestStage(makeStage, { fog: [20, 160] });
-  const hAt = forestFloor(scene, { size: 160, area: 40, leaves: 700, seed: 21, clear: [[0, 0, 1.8], [-1.6, 0, 1.4], [1.6, 0, 1.4], [0.5, 1.5, 1.2]], clearRemove: true, twigs: 30 });
+  const hAt = forestFloor(scene, { size: 160, area: 40, leaves: 700, seed: 21, clear: [[0, 0, 7], [-4, 2, 6], [4, 2, 6], [0, 5, 6]], clearRemove: true, twigs: 20 });
   backdrop(scene);
   golden(scene);
   const sp = makeSpore({ len: 0.5, r: 0.0075 });
@@ -330,16 +335,17 @@ function sEspalha({ makeStage }) {
 function sDesobedece({ makeStage }) {
   const scene = forestStage(makeStage, { fog: [40, 260] });
   const trail = x => Math.sin(x * 0.08) * 1.2;
-  const hAt = forestFloor(scene, { size: 200, area: 45, leaves: 900, seed: 13, trail, trailW: 1.0, twigs: 30, seg: 220, clear: [[0, 0, 3]] });
+  const hAt = forestFloor(scene, { size: 200, area: 45, leaves: 900, seed: 13, trail, trailW: 1.0, twigs: 30, seg: 220, clear: [[0, 0, 7]], clearRemove: true });
   backdrop(scene);
   golden(scene);
   const T = trailAnts(scene, hAt, trail, { n: 12, both: true, x0: -12, gap: 2.0, avoid: [0, trail(0)] });
   const sick = makeWorker({ seed: 2 }); scene.add(sick.root);
-  const spot = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: haloTex(), color: 0xffb040, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.5 }));
-  spot.rotation.x = -Math.PI / 2; spot.position.set(-0.1, hAt(0, trail(0)) + 0.03, trail(0)); spot.scale.setScalar(2.2); scene.add(spot);
+  const spot = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: haloTex(), color: 0xffb040, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.6 }));
+  spot.rotation.x = -Math.PI / 2; spot.position.set(-0.1, hAt(0, trail(0)) + 0.03, trail(0)); spot.scale.setScalar(3.2); scene.add(spot);
   sick.root.position.set(0, hAt(0, trail(0)) + 0.05, trail(0)); sick.root.rotation.y = -0.5;
   const c = cam(32);
   setSun(scene, [-1.5, 3, -2], V(0, 0, 0), 6);
+  amberRim(scene);
   return {
     scene, camera: c,
     update(t) {
@@ -350,7 +356,7 @@ function sDesobedece({ makeStage }) {
       const tg = V(0, hAt(0, trail(0)) + 0.2, trail(0));
       const k = easeInOut(range(t, 0, 3.64));
       place(c, [tg.x + 0.6, tg.y + lerp(5.5, 8.5, k), tg.z + lerp(2.2, 3.2, k)], [tg.x, tg.y - 0.05, tg.z - 0.05]);
-      return { dof: { focus: c.position.distanceTo(tg), aperture: 0.025, maxblur: 0.014 }, bloom: 0.3, vig: 0.6, pts: { formiga: wpt(sick, 0.04, 0.3, 0) } };
+      return { dof: { focus: c.position.distanceTo(tg), aperture: 0.075, maxblur: 0.02 }, bloom: 0.5, vig: 0.62, exposure: 1.15, pts: { formiga: wpt(sick, 0.04, 0.3, 0) } };
     },
   };
 }
@@ -358,11 +364,11 @@ function sDesobedece({ makeStage }) {
 // P09 (31,2–35,92): ela larga a trilha e anda sem rumo entre as folhas; câmera na altura dela.
 function sSemRumo({ makeStage }) {
   const scene = forestStage(makeStage, { fog: [30, 240] });
-  const trail = x => -2.4 + Math.sin(x * 0.08) * 0.4;
+  const trail = x => -4.2 + Math.sin(x * 0.08) * 0.4;
   const theta = s => 0.55 + 0.55 * Math.sin(1.9 * s) + 0.3 * Math.sin(0.7 * s + 1);
-  const pathAt = s => { let x = -1.2, z = trail(-1.2); for (let u = 0; u < s; u += 1 / 60) { const th = theta(u); x += Math.cos(th) * 0.42 / 60; z += Math.sin(th) * 0.42 / 60; } return [x, z]; };
-  const clear = []; for (let s = 0; s <= 5; s += 0.4) { const [x, z] = pathAt(s); clear.push([x, z, 1.0]); }
-  const hAt = forestFloor(scene, { size: 200, area: 45, leaves: 1100, seed: 31, trail, trailW: 0.9, twigs: 30, seg: 220, clear });
+  const pathAt = s => { let x = -1.2, z = -1.2; for (let u = 0; u < s; u += 1 / 60) { const th = theta(u); x += Math.cos(th) * 0.42 / 60; z += Math.sin(th) * 0.42 / 60; } return [x, z]; };
+  const clear = []; for (let s = 0; s <= 5; s += 0.4) { const [x, z] = pathAt(s); clear.push([x, z, 1.4]); clear.push([x + 1.2, z + 4.5, 4.5]); clear.push([x + 0.6, z + 2.2, 3]); }
+  const hAt = forestFloor(scene, { size: 200, area: 45, leaves: 1100, seed: 31, trail, trailW: 0.9, twigs: 30, seg: 220, clear, clearRemove: true });
   backdrop(scene);
   golden(scene);
   const T = trailAnts(scene, hAt, trail, { n: 10, both: true, x0: -10, seed: 60 });
@@ -380,8 +386,8 @@ function sSemRumo({ makeStage }) {
       scene.updateMatrixWorld(true);
       const tg = V(x, hAt(x, z) + 0.2, z);
       const sh = shake(t, 1.4, 7);
-      place(c, [tg.x + 1.0 + sh[0], tg.y + 0.7 + sh[1], tg.z + 3.8], [tg.x + 0.1, tg.y - 0.02, tg.z]);
-      return { dof: { focus: c.position.distanceTo(tg), aperture: 0.05, maxblur: 0.016 }, bloom: 0.3, vig: 0.55, pts: { formiga: wpt(w, 0.04, 0.32, 0) } };
+      place(c, [tg.x + 0.7 + sh[0], tg.y + 1.15 + sh[1], tg.z + 4.6], [tg.x - 0.25, tg.y - 0.25, tg.z - 0.6]);
+      return { dof: { focus: c.position.distanceTo(tg), aperture: 0.09, maxblur: 0.02 }, bloom: 0.35, vig: 0.5, exposure: 1.1, pts: { formiga: wpt(w, 0.04, 0.32, 0) } };
     },
   };
 }
@@ -456,8 +462,8 @@ function rulerTex() {
   const yOf = cm => 2048 - cm / 200 * 2048;
   c.fillStyle = '#24150E';
   for (let cm = 0; cm <= 200; cm += 5) { const y = yOf(cm); const big = cm % 50 === 0, mid = cm % 10 === 0; c.fillRect(0, y - (big ? 4 : 2), big ? 70 : mid ? 46 : 26, big ? 8 : 4); }
-  c.font = '800 34px "Baloo 2"'; c.textAlign = 'right';
-  for (const cm of [50, 100, 150]) c.fillText(String(cm), 124, yOf(cm) + 12);
+  c.font = '800 58px "Baloo 2"'; c.textAlign = 'right';
+  for (const cm of [50, 100, 150]) c.fillText(String(cm), 126, yOf(cm) + 20);
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
 function antSilhouette() {
@@ -482,7 +488,7 @@ function sRegua({ makeStage }) {
   for (const [x, z, h, sd] of [[-80, -70, 150, 7], [110, -120, 120, 9], [-140, 30, 90, 12], [170, -30, 160, 13]]) { const p = makePlant({ height: h, biteH: 999, seed: sd, nLeaves: 8 }); p.group.position.set(x, hAt(x, z) - 1, z); p.group.rotation.y = sd; scene.add(p.group); }
   // régua
   const RX = 34, RZ = 10;
-  const ruler = new THREE.Mesh(new THREE.BoxGeometry(12, 200, 1.5), [0, 0, 0, 0, 0, 0].map((_, i) => i === 4 ? new THREE.MeshStandardMaterial({ map: rulerTex(), roughness: 0.5 }) : new THREE.MeshStandardMaterial({ color: 0xe8d8b8, roughness: 0.6 })));
+  const ruler = new THREE.Mesh(new THREE.BoxGeometry(17, 200, 1.5), [0, 0, 0, 0, 0, 0].map((_, i) => i === 4 ? new THREE.MeshStandardMaterial({ map: rulerTex(), roughness: 0.5 }) : new THREE.MeshStandardMaterial({ color: 0xe8d8b8, roughness: 0.6 })));
   ruler.position.set(RX, g0 + 100, RZ); ruler.castShadow = true; scene.add(ruler);
   const band = new THREE.Mesh(new THREE.BoxGeometry(15, 1, 2.4), new THREE.MeshStandardMaterial({ color: AMBER, emissive: 0xc07a08, emissiveIntensity: 0.6, transparent: true, opacity: 0.55, depthWrite: false }));
   scene.add(band);
@@ -504,7 +510,7 @@ function sRegua({ makeStage }) {
       const p109 = stemAt(109);
       mark.visible = mk > 0.01; mark.scale.set((RX - p109.x) * mk, 1, 1); mark.position.set(p109.x + (RX - p109.x) * mk / 2, g0 + 109, lerp(p109.z, RZ, 0.5));
       const h = lerp(4, 109, easeInOut(range(t, 0.4, 4.6)));
-      const sp = stemAt(h); sprite.position.set(sp.x, sp.y, sp.z + 2); sprite.scale.set(13, 13, 1);
+      const sp = stemAt(h); sprite.position.set(sp.x - 9, sp.y, sp.z + 2); sprite.scale.set(26, 26, 1);
       const k = easeInOut(range(t, 0, 5.24));
       const look = V(10, g0 + lerp(80, 105, k), 0);
       place(c, [look.x + lerp(70, 40, k), look.y + lerp(-5, 5, k), lerp(330, 300, k)], [look.x, look.y, look.z]);
@@ -579,17 +585,22 @@ function sRaioX({ makeStage }) {
   const fill = new THREE.PointLight(0xffe8d0, 1.2, 3, 1.5); fill.position.set(0.3, 0.4, 0.6); scene.add(fill);
   const bh = new THREE.Sprite(new THREE.SpriteMaterial({ map: softTex(), color: 0xdfe8ff, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, opacity: 0 }));
   bh.renderOrder = 30; scene.add(bh);
+  const brainObjs = [], hyMats = new Set();
+  x.root.traverse(o => { if (o.material && o.material.color) { const h = o.material.color.getHex(); if (h === 0x8fb0ff) brainObjs.push(o); if (h === 0xffc23a) hyMats.add(o.material); } });
   const c = cam(28);
   return {
     scene, camera: c,
     update(t) {
       const k = easeInOut(range(t, 2.9, 6.1));
       x.update({ k, t });
+      const mz = sm(range(t, 12.2, 12.6)) * (1 - sm(range(t, 16.3, 16.6)));
+      for (const o of brainObjs) o.visible = mz < 0.5;
+      for (const m of hyMats) { m.color.setHex(mz > 0.01 ? 0xf5a010 : 0xffc23a); m.emissive.setHex(mz > 0.01 ? 0xff8a00 : 0x9a5206); m.emissiveIntensity = 1 + 1.4 * mz; }
       scene.updateMatrixWorld(true);
       const brain = x.brainWorld();
       // destaque do cérebro limpo em "No cérebro, nenhum" (67,1)
       const hb = sm(range(t, 6.8, 7.4)) * (1 - 0.4 * sm(range(t, 8.6, 9.2)));
-      bh.position.copy(brain); bh.scale.setScalar(0.18 + 0.03 * Math.sin(t * 4)); bh.material.opacity = 0.55 * hb;
+      bh.position.copy(brain); bh.scale.setScalar(0.18 + 0.03 * Math.sin(t * 4)); bh.material.opacity = 0.55 * hb * (1 - mz);
       // câmera
       const W0 = V(0.28, 0.25, -0.02);
       const keys = [
@@ -653,55 +664,55 @@ function sHaste({ makeStage }) {
   };
 }
 
-// P19 (85,72–94,72): o cemitério ao redor do ninho, plongée lenta; a trilha passa no meio.
+// P19 (85,72–94,72): o cemitério ao redor do ninho — câmera baixa, 7 corpos com talo em profundidade
+// em volta da base do tronco onde fica o ninho; a trilha viva passa no meio.
 function sCemiterio({ makeStage }) {
-  const scene = forestStage(makeStage, { fog: [60, 500], shadow: 60 });
-  golden(scene);
-  const r = rng(91), N = 16;
-  const D = V(-0.316, 0, -0.949), Pp = V(0.949, 0, -0.316);
-  const spots = [[2, 0, 0.7]];
-  for (const [dd, lat, a] of [[6.5, -1.6, 2.2], [13, 1.8, 4.1], [21, -2.4, 1.0], [31, 2.6, 5.3]]) spots.push([2 + D.x * dd + Pp.x * lat, 0 + D.z * dd + Pp.z * lat, a]);
-  while (spots.length < N) { const a = r() * 6.28, d = 20 + Math.sqrt(r()) * 70, x = -10 + Math.cos(a) * d, z = -35 + Math.sin(a) * d; if (spots.every(([p, q]) => (p - x) ** 2 + (q - z) ** 2 > 144)) spots.push([x, z, r() * 6.28]); }
-  const corridor = []; for (let k = -1; k < 12; k++) corridor.push([2 + D.x * k * 3, D.z * k * 3, 2.2]);
-  // trilha: linha paralela ao corredor, deslocada pro lado
-  const trailO = V(2, 0, 0).addScaledVector(Pp, 1.6);
-  const tpath = s => trailO.clone().addScaledVector(D, s);
-  const tclear = []; for (let s = -6; s < 40; s += 2) { const p = tpath(s); tclear.push([p.x, p.z, 0.9]); }
-  const hAt = forestFloor(scene, { size: 600, area: 140, leaves: 2200, seed: 17, twigs: 70, seg: 220, clear: [...spots.map(([x, z]) => [x, z, 1.4]), ...corridor, ...tclear] });
-  backdrop(scene);
-  const log = new THREE.Mesh(new THREE.CylinderGeometry(12, 14, 160, 24, 1), new THREE.MeshStandardMaterial({ color: 0x3a2a1c, roughness: 0.95 }));
-  log.rotation.z = Math.PI / 2; log.rotation.y = 0.25; log.position.set(-20, hAt(-20, -190) + 8, -190); log.castShadow = log.receiveShadow = true; scene.add(log);
+  const scene = forestStage(makeStage, { fog: [40, 420], shadow: 24 });
+  golden(scene, 1.2);
+  const TR = V(0.5, 0, -17);       // tronco do ninho
+  const spots = [[0.9, 0.6, 0.7], [-1.7, -1.6, 2.2], [2.1, -4.2, 4.1], [-2.6, -6.8, 1.0], [3.0, -9.4, 5.3], [-1.2, -11.8, 3.1], [3.6, -13.2, 0.4]];
+  const tpath = s => V(0.2 + Math.sin(s * 0.25) * 0.5, 0, 2 - s);
+  const clear = [[0.3, 4, 3.5]];
+  for (const [x, z] of spots) clear.push([x, z, 1.6]);
+  for (let s = -2; s < 20; s += 1.5) { const p = tpath(s); clear.push([p.x, p.z, 0.9]); }
+  const hAt = forestFloor(scene, { size: 400, area: 100, leaves: 1600, seed: 17, twigs: 50, seg: 220, clear, clearRemove: true });
+  backdrop(scene, { r0: 200, r1: 900 });
+  const bark = new THREE.MeshStandardMaterial({ color: 0x5a4330, roughness: 0.95 });
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(7, 10, 260, 28, 1), bark);
+  trunk.position.set(TR.x, hAt(TR.x, TR.z) + 128, TR.z); trunk.castShadow = trunk.receiveShadow = true; scene.add(trunk);
+  // entrada do ninho: buraco escuro na base
+  const hole = new THREE.Mesh(new THREE.CircleGeometry(1.6, 24), new THREE.MeshBasicMaterial({ color: 0x120a05 }));
+  hole.position.set(TR.x, hAt(TR.x, TR.z) + 1.6, TR.z + 9.6); hole.scale.set(1, 0.7, 1); scene.add(hole);
   const proto = makeWorker({ seed: 61 });
   proto.update({ inf: 0.97, grip: 0.7, droop: 1, mand: 0, sway: 0, nod: -0.1 });
   const st = makeStalk({ len: 1.6 }); st.update(1); st.group.position.set(0.2, 0.31, 0); st.group.rotation.z = 0.3; proto.body.add(st.group);
   const parts = bakeObject(proto.root, { instanced: false });
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
-  const mats = spots.map(([x, z, a]) => { e.set((r() - 0.5) * 0.3, a, (r() - 0.5) * 0.3); q.setFromEuler(e); return m4.compose(V(x, hAt(x, z) + 0.06, z), q, V(1, 1, 1)).clone(); });
-  for (const { geo, mat } of parts) { const im = new THREE.InstancedMesh(geo, mat, N); mats.forEach((m, i) => im.setMatrixAt(i, m)); im.castShadow = true; scene.add(im); }
-  // operárias vivas passando na trilha
-  const NA = 9, ants = [];
-  for (let i = 0; i < NA; i++) { const w = makeWorker({ seed: 80 + i, tint: 0.9 + (i % 3) * 0.08 }); scene.add(w.root); ants.push(w); }
-  const c = cam(34); c.far = 1500; c.near = 0.05;
-  setSun(scene, [-1.5, 3.5, 2.5], V(0, 0, -20), 80, 400);
+  const mats = spots.map(([x, z, a]) => { e.set(0, a, 0); q.setFromEuler(e); return m4.compose(V(x, hAt(x, z) + 0.06, z), q, V(1, 1, 1)).clone(); });
+  for (const { geo, mat } of parts) { const im = new THREE.InstancedMesh(geo, mat, spots.length); mats.forEach((m, i) => im.setMatrixAt(i, m)); im.castShadow = true; scene.add(im); }
+  const NA = 7, ants = [];
+  for (let i = 0; i < NA; i++) { const w = makeWorker({ seed: 80 + i, tint: 0.95 + (i % 3) * 0.08 }); scene.add(w.root); ants.push(w); }
+  const c = cam(34); c.far = 2000; c.near = 0.05;
+  setSun(scene, [-1.2, 1.5, -2.6], V(0, 0, -6), 24, 300);
+  amberRim(scene, 2.2, 1.5);
   return {
     scene, camera: c,
     update(t) {
       for (let i = 0; i < NA; i++) {
-        const back = i % 3 === 2;
-        const s = (back ? 30 - i * 3.2 - t * 1.3 : -4 + i * 3.4 + t * 1.4) % 40;
-        const p = tpath(s).addScaledVector(Pp, Math.sin(i * 2.7) * 0.2 + (back ? 0.3 : 0));
+        const back = i % 2 === 1;
+        const s = ((back ? 18 - i * 2.6 - t * 1.2 : -2 + i * 2.9 + t * 1.3) % 20 + 20) % 20 - 2;
+        const p = tpath(s), p2 = tpath(s + (back ? -0.2 : 0.2));
+        p.x += back ? 0.25 : -0.1;
         ants[i].root.position.set(p.x, hAt(p.x, p.z) + 0.06, p.z);
-        const dir = back ? D.clone().negate() : D;
-        ants[i].root.rotation.y = -Math.atan2(dir.z, dir.x);
-        ants[i].update({ t: t + i, dist: t * 1.4 + i * 0.3, walk: 1, sway: 0.8, mand: 0.2 });
+        ants[i].root.rotation.y = -Math.atan2(p2.z - p.z, p2.x - p.x);
+        ants[i].update({ t: t + i, dist: t * 1.3 + i * 0.3, walk: 1, sway: 0.8, mand: 0.2 });
       }
-      const f0 = V(spots[0][0], hAt(spots[0][0], spots[0][1]) + 0.3, spots[0][1]);
       const k = easeInOut(range(t, 0, 9));
-      const cp = f0.clone().addScaledVector(D, lerp(-3.4, -4.6, k)).addScaledVector(Pp, lerp(1.6, 0.9, k)); cp.y = f0.y + lerp(5.2, 2.3, k);
-      const lk = f0.clone().addScaledVector(D, lerp(3.0, 5.0, k)); lk.y = f0.y - 0.3;
-      const sh = shake(t, 1, 4);
-      place(c, [cp.x + sh[0], cp.y + sh[1], cp.z], [lk.x, lk.y, lk.z]);
-      return { dof: { focus: c.position.distanceTo(f0), aperture: 0.02, maxblur: 0.012 }, bloom: 0.3, vig: 0.55 };
+      const g = hAt(0, 2);
+      const sh = shake(t, 0.8, 4);
+      place(c, [lerp(1.6, 0.9, k) + sh[0], g + lerp(1.5, 1.0, k) + sh[1], lerp(5.2, 3.6, k)], [0, g + 0.35, -7]);
+      const f0 = V(0.9, hAt(0.9, 0.6) + 0.3, 0.6);
+      return { dof: { focus: c.position.distanceTo(V(0, g, -2)), aperture: 0.012, maxblur: 0.012 }, bloom: 0.4, vig: 0.45, exposure: 1.25 };
     },
   };
 }
@@ -902,11 +913,12 @@ function sColonia({ makeStage }) {
   // irmã carregando um corpo
   const car = makeWorker({ seed: 70 }); scene.add(car.root);
   const corpse = makeWorker({ seed: 61 });
-  corpse.update({ inf: 0.97, grip: 0.7, droop: 1, mand: 0, sway: 0, nod: -0.1 });
-  corpse.root.scale.setScalar(0.8); corpse.root.position.set(0.3, -0.02, 0); corpse.root.rotation.set(0.25, 0.0, 0.95);
-  car.head.add(corpse.root);
+  corpse.update({ inf: 0.62, grip: 0.7, droop: 1, mand: 0, sway: 0, nod: -0.1 });
+  corpse.root.scale.setScalar(0.72); corpse.root.position.set(0.3, -0.02, 0); corpse.root.rotation.set(0.25, 0.0, 0.95);
+  // (v2) a irmã carregando o corpo não ficou legível: trilha viva e limpa seguindo em frente
   const c = cam(32); c.far = 3000; c.near = 0.05;
   setSun(scene, [-1.3, 1.6, -3], V(3, 0, 0), 10);
+  amberRim(scene, 2.0);
   return {
     scene, camera: c,
     update(t) {
@@ -914,15 +926,15 @@ function sColonia({ makeStage }) {
       const x = -2.2 + t * 1.25, z = trail(x) + 0.35;
       car.root.position.set(x, hAt(x, z) + 0.06, z);
       car.root.rotation.y = -Math.atan2(trail(x + 0.2) - trail(x), 0.2);
-      car.update({ t, dist: t * 1.25, walk: 1, sway: 0.4, mand: 0.6, nod: -0.25 });
+      car.update({ t, dist: t * 1.25, walk: 1, sway: 0.8, mand: 0.22 });
       scene.updateMatrixWorld(true);
       const tg = V(x + 0.3, hAt(x, z) + 0.25, z);
       const up = easeInOut(range(t, 5.0, 9.2));
       const sh = shake(t, 1, 3);
-      const cp = V(tg.x + lerp(2.4, 6, up) + sh[0], tg.y + lerp(0.65, 38, up) + sh[1], tg.z + lerp(3.4, 46, up));
-      const lk = V(tg.x - lerp(0.5, -8, up), tg.y + lerp(-0.05, 30, up), tg.z - lerp(0, 60, up));
+      const cp = V(tg.x + lerp(0.15, 6, up) + sh[0], tg.y + lerp(0.3, 38, up) + sh[1], tg.z + lerp(2.7, 46, up));
+      const lk = V(tg.x - lerp(0.05, -8, up), tg.y + lerp(0.0, 30, up), tg.z - lerp(0, 60, up));
       place(c, [cp.x, cp.y, cp.z], [lk.x, lk.y, lk.z]);
-      return { dof: { focus: c.position.distanceTo(up > 0.5 ? lk : tg), aperture: lerp(0.04, 0.002, up), maxblur: 0.016 }, bloom: 0.35, vig: 0.5, exposure: 1.05 };
+      return { dof: { focus: c.position.distanceTo(up > 0.5 ? lk : tg), aperture: lerp(0.05, 0.002, up), maxblur: 0.018 }, bloom: 0.4, vig: 0.5, exposure: 1.12 };
     },
   };
 }
