@@ -1,0 +1,71 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Na Pele do Bicho - EP02 mãe polvo</title>
+<style>
+  @font-face { font-family: 'Baloo 2'; src: url('fonts/Baloo2.ttf') format('truetype'); font-weight: 400 800; }
+  @font-face { font-family: 'Nunito'; src: url('fonts/Nunito.ttf') format('truetype'); font-weight: 200 1000; }
+  html, body { margin: 0; background: #24150E; overflow: hidden; }
+  #stage { position: relative; width: 720px; height: 1280px; overflow: hidden; }
+  canvas { display: block; }
+  #title {
+    position: absolute; left: 24px; right: 24px; top: 118px; text-align: center;
+    font-family: 'Baloo 2'; font-weight: 800; font-size: 50px; line-height: .98; letter-spacing: .4px;
+    color: #FFF3DC; -webkit-text-stroke: 9px #24150E; paint-order: stroke fill;
+    text-shadow: 0 5px 16px rgba(20,8,2,.55); transform-origin: 50% 50%;
+  }
+  #title .y { color: #F5B81C; }
+  #cap {
+    position: absolute; left: 20px; right: 20px; top: 958px; text-align: center;
+    font-family: 'Nunito'; font-weight: 900; font-size: 52px; line-height: 1.08;
+    color: #fff; -webkit-text-stroke: 7px #24150E; paint-order: stroke fill;
+    text-shadow: 0 4px 12px rgba(20,8,2,.6);
+  }
+  #cap .w { display: inline-block; margin: 0 .05em; transform-origin: 50% 70%; }
+  #cap .y { color: #F5B81C; }
+  #lsvg { position: absolute; inset: 0; pointer-events: none; }
+  .lline { stroke: #FFF3DC; stroke-width: 2.2; stroke-linecap: round; filter: drop-shadow(0 1px 1.5px rgba(20,8,2,.8)); }
+  .ldot { fill: #FFF3DC; stroke: #24150E; stroke-width: 1.6; }
+  #pills { position: absolute; inset: 0; pointer-events: none; }
+  .pill {
+    position: absolute; transform: translate(-50%, -50%); white-space: nowrap; overflow: hidden;
+    font-family: 'Baloo 2'; font-weight: 800; font-size: 25px; line-height: 1; letter-spacing: .6px;
+    color: #24150E; background: #F5B81C; border-radius: 999px; padding: 9px 19px 6px;
+    box-shadow: 0 0 0 2px #FFF3DC, 0 6px 16px rgba(20,8,2,.5);
+  }
+  .pill::before { content: ''; position: absolute; left: 7%; right: 7%; top: 6%; height: 28%; border-radius: 999px; background: rgba(255,255,255,.22); }
+  .pill span { position: relative; }
+  .pill.data { background: #24150E; color: #F5B81C; box-shadow: 0 0 0 2px #F5B81C, 0 6px 16px rgba(20,8,2,.55); }
+  .pill.data::before { background: rgba(255,243,220,.08); }
+  #info { position: absolute; inset: 0; pointer-events: none; font-family: 'Baloo 2'; font-weight: 800; color: #FFF3DC; }
+  .wm { position: absolute; font-family: 'Baloo 2'; font-weight: 800; color: #FFF3DC; line-height: .86; letter-spacing: .5px;
+        -webkit-text-stroke: 11px #24150E; paint-order: stroke fill; text-shadow: 0 6px 18px rgba(20,8,2,.55); white-space: nowrap; }
+  .wm .y, .ink .y { color: #F5B81C; }
+  .ink { position: absolute; -webkit-text-stroke: 8px #24150E; paint-order: stroke fill; text-shadow: 0 5px 14px rgba(20,8,2,.5); white-space: nowrap; }
+  #fade { position: absolute; inset: 0; background: #24150E; opacity: 0; pointer-events: none; }
+  #flash { position: absolute; inset: 0; opacity: 0; pointer-events: none;
+    background: radial-gradient(circle at 50% 50%, #FFE6A0 0%, #F5B81C 35%, #D9822B 75%, #7A3420 100%); }
+  #hud { position: fixed; left: 730px; top: 10px; color: #aaa; font: 13px monospace; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "./node_modules/three/build/three.module.js",
+  "three/addons/": "./node_modules/three/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="stage">
+  <svg id="lsvg" width="720" height="1280"></svg>
+  <div id="pills"></div>
+  <div id="info"></div>
+  <div id="flash"></div>
+  <div id="fade"></div>
+  <div id="title"></div>
+  <div id="cap"></div>
+</div>
+<div id="hud"></div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
