@@ -1,0 +1,93 @@
+{
+ "erros": [
+  "[render t=58.5] page.screenshot: Target page, context or browser has been closed\nCall log:\n  - taking page screenshot\n  - waiting for fonts to load...\n  - fonts loaded\n",
+  "[render t=62.5] page.evaluate: Target page, context or browser has been closed",
+  "[render t=64.51] page.evaluate: Target page, context or browser has been closed",
+  "[render t=70.5] page.evaluate: Target page, context or browser has been closed",
+  "[render t=72.92] page.evaluate: Target page, context or browser has been closed",
+  "[render t=76.5] page.evaluate: Target page, context or browser has been closed",
+  "[carregar] page.evaluate: Target page, context or browser has been closed"
+ ],
+ "quadros": [
+  {
+   "t": 2.5,
+   "plano": 0,
+   "arquivo": "/opt/na-pele-do-bicho/episodios/03_bicho-preguica-de-tres-d/proj/stills2/t_002.50.png",
+   "ms": 54269
+  },
+  {
+   "t": 7.17,
+   "plano": 1,
+   "arquivo": "/opt/na-pele-do-bicho/episodios/03_bicho-preguica-de-tres-d/proj/stills2/t_007.17.png",
+   "ms": 36497
+  },
+  {
+   "t": 12.18,
+   "plano": 2,
+   "arquivo": "/opt/na-pele-do-bicho/episodios/03_bicho-preguica-de-tres-d/proj/stills2/t_012.18.png",
+   "ms": 28335
+  },
+  {
+   "t": 16.63,
+   "plano": 3,
+   "arquivo": "/opt/na-pele-do-bicho/episodios/03_bicho-preguica-de-tres-d/proj/stills2/t_016.63.png",
+   "ms": 46170
+  },
+  {
+   "t": 20.51,
+   "plano": 4,
+   "arquivo": "/opt/na-pele-do-bicho/episodios/03_bicho-preguica-de-tres-d/proj/stills2/t_020.51.png",
+   "ms": 28360
+  },
+  {
+   "t": 24.98,
+   "plano": 5,
+   "arquivo": "/opt/na-pele-do-bicho/episodios/03_bicho-preguica-de-tres-d/proj/stills2/t_024.98.png",
+   "ms": 41733
+  },
+  {
+   "t": 28.72,
+   "plano": 6,
+   "arquivo": "/opt/na-pele-do-bicho/episodios/03_bicho-preguica-de-tres-d/proj/stills2/t_028.72.png",
+   "ms": 20415
+  },
+  {
+   "t": 32.11,
+   "plano": 7,
+   "arquivo": "/opt/na-pele-do-bicho/episodios/03_bicho-preguica-de-tres-d/proj/stills2/t_032.11.png",
+   "ms": 24424
+  },
+  {
+   "t": 39.93,
+   "plano": 9,
+   "arquivo": "/opt/na-pele-do-bicho/episodios/03_bicho-preguica-de-tres-d/proj/stills2/t_039.93.png",
+   "ms": 46142
+  },
+  {
+   "t": 43,
+   "plano": 10,
+   "arquivo": "/opt/na-pele-do-bicho/episodios/03_bicho-preguica-de-tres-d/proj/stills2/t_043.00.png",
+   "ms": 43787
+  },
+  {
+   "t": 46,
+   "plano": 10,
+   "arquivo": "/opt/na-pele-do-bicho/episodios/03_bicho-preguica-de-tres-d/proj/stills2/t_046.00.png",
+   "ms": 46277
+  },
+  {
+   "t": 49.52,
+   "plano": 12,
+   "arquivo": "/opt/na-pele-do-bicho/episodios/03_bicho-preguica-de-tres-d/proj/stills2/t_049.52.png",
+   "ms": 45802
+  },
+  {
+   "t": 55.5,
+   "plano": 14,
+   "arquivo": "/opt/na-pele-do-bicho/episodios/03_bicho-preguica-de-tres-d/proj/stills2/t_055.50.png",
+   "ms": 70820
+  }
+ ],
+ "planos": [],
+ "duracao": 82.63
+}
